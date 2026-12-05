@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// First-launch welcome flow: what the app does, the on-device promise, and the photo access primer.
+/// First-launch flow: the welcome screen (what the app does, pictured with an example group) and, if photo access was
+/// never asked for, the photo access screen.
 ///
-/// The last page's button asks for photo access if it was never asked for, then calls `onComplete`.
+/// One **Continue** button sits under the pages. On the photo access screen it shows the system prompt, then calls
+/// `onComplete`; following Apple's guidance for a screen shown before a permission alert, that screen has no other
+/// action and its button doesn't say "Allow".
 struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: OnboardingViewModel
 
-    /// Creates the view.
+    /// Creates the view. Read the authorization status first: it decides whether the photo access screen is shown.
     /// - Parameters:
     ///   - permission: Reads and requests photo library access.
     ///   - onComplete: Called once the user finishes onboarding.
@@ -18,19 +21,19 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             pager
-            actionBar
+            continueButton
         }
     }
 
     private var pager: some View {
         TabView(selection: $model.currentPage) {
             ForEach(model.pages) { page in
-                OnboardingPageView(page: page)
-                    .tag(page.id)
+                pageView(page)
+                    .tag(page)
             }
         }
         #if os(iOS)
-        .tabViewStyle(.page(indexDisplayMode: .always))
+        .tabViewStyle(.page(indexDisplayMode: model.pages.count > 1 ? .always : .never))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         #endif
         .transaction { transaction in
@@ -40,78 +43,43 @@ struct OnboardingView: View {
         }
     }
 
-    private var actionBar: some View {
-        Group {
-            if model.isLastPage {
-                Button {
-                    Task { await model.performPrimaryAction() }
-                } label: {
-                    primaryLabel
-                        .frame(maxWidth: .infinity)
+    @ViewBuilder private func pageView(_ page: OnboardingPage) -> some View {
+        switch page {
+        case .welcome:
+            OnboardingWelcomePage()
+        case .photoAccess:
+            OnboardingAccessPage()
+        }
+    }
+
+    private var continueButton: some View {
+        Button {
+            if model.primaryAction == .next {
+                withAnimation(reduceMotion ? nil : .default) {
+                    model.advance()
                 }
-                .accessibilityHint(primaryHint)
             } else {
-                Button {
-                    withAnimation(reduceMotion ? nil : .default) {
-                        model.advance()
-                    }
-                } label: {
-                    Text("onboarding.next", bundle: .module)
-                        .frame(maxWidth: .infinity)
-                }
-                .accessibilityHint(Text("onboarding.next.hint", bundle: .module))
+                Task { await model.performPrimaryAction() }
             }
+        } label: {
+            Text("onboarding.continue", bundle: .module)
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(HomeInkButtonStyle())
         .disabled(model.isWorking)
+        .accessibilityHint(hint)
         .padding()
     }
 
-    private var primaryLabel: Text {
+    private var hint: Text {
         switch model.primaryAction {
-        case .allowAccess:
-            Text("onboarding.allowAccess", bundle: .module)
-        case .continue:
-            Text("onboarding.continue", bundle: .module)
+        case .next:
+            Text("onboarding.next.hint", bundle: .module)
+        case .requestAccess:
+            Text("onboarding.requestAccess.hint", bundle: .module)
+        case .finish:
+            Text("onboarding.finish.hint", bundle: .module)
         }
-    }
-
-    private var primaryHint: Text {
-        switch model.primaryAction {
-        case .allowAccess:
-            Text("onboarding.allowAccess.hint", bundle: .module)
-        case .continue:
-            Text("onboarding.continue.hint", bundle: .module)
-        }
-    }
-}
-
-/// One onboarding page. Scrolls, so long localized text at accessibility sizes is never clipped.
-private struct OnboardingPageView: View {
-    let page: OnboardingPage
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                symbols
-                Text(LocalizedStringKey(page.titleKey), bundle: .module)
-                    .font(.system(.title, design: .rounded, weight: .heavy))
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                Text(LocalizedStringKey(page.bodyKey), bundle: .module)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding()
-            // Leave room for the page dots.
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    private var symbols: some View {
-        HeroSymbol(systemName: page.symbol, badge: page.secondarySymbol)
     }
 }
 
@@ -130,9 +98,9 @@ private struct OnboardingPageView: View {
         .environment(\.dynamicTypeSize, .accessibility5)
 }
 
-#Preview("Already granted") {
-    let permission = PermissionViewModel.preview(status: .authorized)
-    return OnboardingView(permission: permission) {}
-        .task { await permission.refresh() }
+#Preview("Photo access, dark, AX5") {
+    OnboardingAccessPage()
+        .preferredColorScheme(.dark)
+        .environment(\.dynamicTypeSize, .accessibility5)
 }
 #endif

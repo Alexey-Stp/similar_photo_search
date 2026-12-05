@@ -27,8 +27,8 @@ for anything bigger.
   - a second launch reaches clusters in < 3 s
   - no hitches in Instruments while scrolling 1,000 groups
 - **Manual QA lists.** Work through every open device or manual QA list in the implementation notes of SPS-9, SPS-10,
-  SPS-12, SPS-13, SPS-14, SPS-17, SPS-18, SPS-20, SPS-21, SPS-22, SPS-24 and SPS-25. Tick off each item in its ticket
-  file, or link the follow-up ticket.
+  SPS-12, SPS-13, SPS-14, SPS-17, SPS-18, SPS-20, SPS-21, SPS-22, SPS-24, SPS-25 and SPS-36. Tick off each item in
+  its ticket file, or link the follow-up ticket.
 - **Zero network.** Run [docs/qa/zero-network.md](../qa/zero-network.md) in full over a complete scan and a deletion on a
   Release build: Airplane Mode, the Instruments network trace and the archive privacy report.
 - **Accessibility and look.** VoiceOver, AX5 Dynamic Type and Dark Mode on every screen, on iOS 26 (the system design

@@ -50,6 +50,7 @@ handled in the UI; the privacy manifest is present and the App Store label can h
 | [SPS-3](SPS-3.md) | Photo Library authorization flow (including Limited access) | Done | SPS-2 |
 | [SPS-4](SPS-4.md) | Privacy-focused onboarding flow | Done | SPS-3 |
 | [SPS-5](SPS-5.md) | Zero-network policy and privacy manifest | Done | SPS-2 |
+| [SPS-36](SPS-36.md) | Shorter onboarding that shows the value and starts the first scan | Review | SPS-4, SPS-20, SPS-35 |
 
 ### Epic SPS-6 — Gallery scanning and asset extraction
 
@@ -154,7 +155,7 @@ Rows are in working order: SPS-31 needs no device, and the SPS-28 device run nee
 | 3 | ~~SPS-14, SPS-16, SPS-10~~ |
 | 4 | ~~SPS-17, SPS-18, SPS-20, SPS-21~~ |
 | 5 | ~~SPS-22, SPS-24, SPS-25~~, hardening (moved to SPS-29) |
-| 6 | ~~SPS-30~~, SPS-31, ~~SPS-35~~, SPS-28 (device run; tooling merged), then SPS-29 |
+| 6 | ~~SPS-30~~, SPS-31, ~~SPS-35~~, SPS-36, SPS-28 (device run; tooling merged), then SPS-29 |
 | 7 | SPS-32 (TestFlight and App Review) |
 | Later | SPS-33, SPS-34 (optional) |
 

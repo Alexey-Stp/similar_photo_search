@@ -16,35 +16,43 @@ struct OnboardingViewModelTests {
         return (onboarding, permission)
     }
 
-    @Test func hasThreePages() async {
-        let (viewModel, _) = await makeViewModel(MockPhotoPermissionService())
-        #expect(viewModel.pages.count == 3)
-        #expect(viewModel.pages.map(\.id) == [0, 1, 2])
+    @Test func neverAskedShowsWelcomeThenPhotoAccess() async {
+        let (viewModel, _) = await makeViewModel(MockPhotoPermissionService(status: .notDetermined))
+        #expect(viewModel.pages == [.welcome, .photoAccess])
     }
 
-    @Test func newViewModelStartsOnFirstPage() async {
-        // The page is kept only in memory, so a relaunch after a kill on page 2 starts over.
+    @Test func newViewModelStartsOnWelcome() async {
+        // The page is kept only in memory, so a relaunch after a kill on the access page starts over.
         let (viewModel, _) = await makeViewModel(MockPhotoPermissionService())
-        #expect(viewModel.currentPage == 0)
-        #expect(viewModel.isLastPage == false)
+        #expect(viewModel.currentPage == .welcome)
     }
 
-    @Test func advanceMovesForwardAndStopsAtLastPage() async {
-        let (viewModel, _) = await makeViewModel(MockPhotoPermissionService())
-        viewModel.advance()
-        #expect(viewModel.currentPage == 1)
-        viewModel.advance()
-        #expect(viewModel.currentPage == 2)
-        #expect(viewModel.isLastPage)
-        viewModel.advance()
-        #expect(viewModel.currentPage == 2)
+    @Test func welcomeContinueShowsPhotoAccessWithoutPrompting() async {
+        let service = MockPhotoPermissionService(status: .notDetermined)
+        let completions = CompletionCounter()
+        let (viewModel, _) = await makeViewModel(service, completions: completions)
+        #expect(viewModel.primaryAction == .next)
+
+        await viewModel.performPrimaryAction()
+
+        #expect(viewModel.currentPage == .photoAccess)
+        #expect(viewModel.primaryAction == .requestAccess)
+        #expect(await service.requestAccessCallCount == 0)
+        #expect(completions.count == 0)
     }
 
-    @Test func notDeterminedRequestsAccessThenCompletes() async {
+    @Test func advanceStopsAtPhotoAccess() async {
+        let (viewModel, _) = await makeViewModel(MockPhotoPermissionService())
+        viewModel.advance()
+        viewModel.advance()
+        #expect(viewModel.currentPage == .photoAccess)
+    }
+
+    @Test func photoAccessRequestsAccessThenCompletes() async {
         let service = MockPhotoPermissionService(status: .notDetermined, statusAfterRequest: .authorized)
         let completions = CompletionCounter()
         let (viewModel, permission) = await makeViewModel(service, completions: completions)
-        #expect(viewModel.primaryAction == .allowAccess)
+        viewModel.advance()
 
         await viewModel.performPrimaryAction()
 
@@ -58,6 +66,7 @@ struct OnboardingViewModelTests {
         let service = MockPhotoPermissionService(status: .notDetermined, statusAfterRequest: .denied)
         let completions = CompletionCounter()
         let (viewModel, permission) = await makeViewModel(service, completions: completions)
+        viewModel.advance()
 
         await viewModel.performPrimaryAction()
 
@@ -68,12 +77,15 @@ struct OnboardingViewModelTests {
     @Test(arguments: [
         PhotoLibraryAuthorization.authorized, .limited, .denied, .restricted
     ])
-    func alreadyDecidedContinuesWithoutPrompt(status: PhotoLibraryAuthorization) async {
+    func alreadyDecidedLeavesOutPhotoAccessAndFinishesWithoutPrompt(status: PhotoLibraryAuthorization) async {
         let service = MockPhotoPermissionService(status: status)
         let completions = CompletionCounter()
         let (viewModel, _) = await makeViewModel(service, completions: completions)
-        #expect(viewModel.primaryAction == .continue)
+        #expect(viewModel.pages == [.welcome])
+        #expect(viewModel.primaryAction == .finish)
 
+        viewModel.advance()
+        #expect(viewModel.currentPage == .welcome, "There is no access page to move to")
         await viewModel.performPrimaryAction()
 
         #expect(await service.requestAccessCallCount == 0)
@@ -86,6 +98,7 @@ struct OnboardingViewModelTests {
         let completions = CompletionCounter()
         let library = MockPhotoLibraryRepository()
         let (viewModel, _) = await makeViewModel(service, library: library, completions: completions)
+        viewModel.advance()
         await library.holdNextAssetCount()
 
         let firstTap = Task { await viewModel.performPrimaryAction() }

@@ -1,76 +1,81 @@
 import Domain
 import Observation
 
-/// Drives the three-page welcome flow.
+/// Drives the first-launch flow: the welcome screen, then, if photo access was never asked for, the photo access
+/// screen, whose button shows the system prompt.
 ///
-/// The current page lives only in memory, so if the app is killed partway through,
-/// onboarding starts again from the first page.
+/// The current page lives only in memory, so if the app is killed partway through, onboarding starts again from the
+/// welcome screen.
 @Observable
 @MainActor
 public final class OnboardingViewModel {
-    /// What the button on the last page does.
+    /// What the visible page's **Continue** button does.
     public enum PrimaryAction: Sendable, Equatable {
-        /// Photo access was never asked for: show the system prompt, then finish onboarding.
-        case allowAccess
-        /// Access was already decided (for example after a reinstall): finish without a prompt.
-        case `continue`
+        /// Shows the photo access page.
+        case next
+        /// Shows the system access prompt, then finishes onboarding.
+        case requestAccess
+        /// Access was already decided (for example after a reinstall): finishes without a prompt.
+        case finish
     }
 
-    /// The pages, in order.
+    /// The pages, fixed when the flow starts: the photo access page is left out when access was already decided.
     public let pages: [OnboardingPage]
-    /// Index of the visible page. Bound to the paged `TabView`, so swiping updates it too.
-    public var currentPage = 0
-    /// Whether the last-page action is running. The button is disabled meanwhile.
+    /// The visible page. Bound to the paged `TabView`, so swiping updates it too.
+    public var currentPage: OnboardingPage = .welcome
+    /// Whether the system prompt is up. The button is disabled meanwhile.
     public private(set) var isWorking = false
 
-    /// Whether the visible page is the permission primer.
-    public var isLastPage: Bool {
-        currentPage >= pages.count - 1
-    }
-
-    /// What the last-page button does, based on the current authorization status.
+    /// What the visible page's button does, based on the current authorization status.
     public var primaryAction: PrimaryAction {
-        switch permission.status {
-        case nil, .notDetermined:
-            .allowAccess
-        case .authorized, .limited, .denied, .restricted:
-            .continue
-        }
+        guard Self.isUndecided(permission.status) else { return .finish }
+        return currentPage == .welcome ? .next : .requestAccess
     }
 
     private let permission: PermissionViewModel
     private let onComplete: @MainActor () -> Void
 
-    /// Creates the view model.
+    /// Creates the view model. Read the authorization status (`PermissionViewModel.refresh()`) first: it decides
+    /// whether the photo access page is shown.
     /// - Parameters:
     ///   - permission: Reads and requests photo library access.
     ///   - onComplete: Called once the user finishes onboarding; stores the completion flag.
-    ///   - pages: The pages to show. Defaults to `OnboardingPage.all`.
-    public init(
-        permission: PermissionViewModel,
-        onComplete: @escaping @MainActor () -> Void,
-        pages: [OnboardingPage] = OnboardingPage.all
-    ) {
+    public init(permission: PermissionViewModel, onComplete: @escaping @MainActor () -> Void) {
         self.permission = permission
         self.onComplete = onComplete
-        self.pages = pages
+        pages = Self.isUndecided(permission.status) ? OnboardingPage.allCases : [.welcome]
     }
 
-    /// Moves to the next page. Does nothing on the last page.
+    /// Moves to the photo access page. Does nothing when it is already shown or left out.
     public func advance() {
-        guard !isLastPage else { return }
-        currentPage += 1
+        guard currentPage == .welcome, pages.contains(.photoAccess) else { return }
+        currentPage = .photoAccess
     }
 
-    /// Runs the last-page action: asks for access if it was never asked for, then finishes
-    /// onboarding. Repeated taps while it is running are ignored.
+    /// Runs the visible page's action: moves on, or asks for access and finishes, or just finishes. Repeated taps
+    /// while the system prompt is up are ignored.
     public func performPrimaryAction() async {
         guard !isWorking else { return }
-        isWorking = true
-        defer { isWorking = false }
-        if primaryAction == .allowAccess {
+        switch primaryAction {
+        case .next:
+            advance()
+        case .requestAccess:
+            isWorking = true
+            defer { isWorking = false }
             await permission.requestAccess()
+            onComplete()
+        case .finish:
+            onComplete()
         }
-        onComplete()
+    }
+
+    /// Whether access was never asked for (or the status is not read yet).
+    private static func isUndecided(_ status: PhotoLibraryAuthorization?) -> Bool {
+        switch status {
+        case nil, .notDetermined:
+            true
+        case .authorized, .limited, .denied, .restricted:
+            false
+        }
     }
 }
