@@ -1,41 +1,11 @@
-/// One page of the first-launch welcome flow.
-///
-/// Text is stored as String Catalog keys and rendered with `Text(_:bundle: .module)`.
-public struct OnboardingPage: Identifiable, Sendable, Equatable {
-    /// Position of the page in the flow, starting at 0. Also used as the `TabView` selection tag.
-    public let id: Int
-    /// SF Symbol shown at the top of the page.
-    public let symbol: String
-    /// Optional second SF Symbol shown next to the main one.
-    public let secondarySymbol: String?
-    /// String Catalog key of the page title.
-    public let titleKey: String
-    /// String Catalog key of the page body.
-    public let bodyKey: String
+/// The screens of the first-launch flow, in order.
+public enum OnboardingPage: Int, CaseIterable, Identifiable, Sendable {
+    /// What the app does, pictured with an example group: the value, before anything is asked.
+    case welcome
+    /// Why the app needs photo access and what sharing all or only some photos means. Its button opens the system
+    /// prompt.
+    case photoAccess
 
-    /// The three onboarding pages, in order: what the app does, the on-device promise, and the
-    /// permission primer.
-    public static let all: [OnboardingPage] = [
-        OnboardingPage(
-            id: 0,
-            symbol: "photo.on.rectangle.angled",
-            secondarySymbol: nil,
-            titleKey: "onboarding.page1.title",
-            bodyKey: "onboarding.page1.body"
-        ),
-        OnboardingPage(
-            id: 1,
-            symbol: "lock.shield",
-            secondarySymbol: "airplane",
-            titleKey: "onboarding.page2.title",
-            bodyKey: "onboarding.page2.body"
-        ),
-        OnboardingPage(
-            id: 2,
-            symbol: "iphone",
-            secondarySymbol: nil,
-            titleKey: "onboarding.page3.title",
-            bodyKey: "onboarding.page3.body"
-        )
-    ]
+    /// The raw value; also the `TabView` selection tag.
+    public var id: Int { rawValue }
 }

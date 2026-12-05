@@ -1259,18 +1259,60 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Opens Settings, where you can allow access to all photos." } }
       }
     },
-    "onboarding.allowAccess" : {
-      "comment" : "Onboarding button on the last page that shows the system photo access prompt.",
+    "onboarding.access.all.message" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: text of the row on sharing all photos.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Allow Access" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Every shot can be checked, so no group is missed." } }
       }
     },
-    "onboarding.allowAccess.hint" : {
-      "comment" : "VoiceOver hint for the onboarding Allow Access button.",
+    "onboarding.access.all.title" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: headline of the row on sharing all photos.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Asks for access to your photo library." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share all to find the most" } }
+      }
+    },
+    "onboarding.access.message" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: text under the title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "iOS asks next. Whatever you choose, your photos stay on this iPhone." } }
+      }
+    },
+    "onboarding.access.noDeletion.message" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: text of the row on deletion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You confirm every deletion, and deleted photos stay in Recently Deleted for 30 days." } }
+      }
+    },
+    "onboarding.access.noDeletion.title" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: headline of the row on deletion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nothing is deleted on its own" } }
+      }
+    },
+    "onboarding.access.some.message" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: text of the row on sharing only some photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Only the photos you pick are checked. You can change this any time in Settings." } }
+      }
+    },
+    "onboarding.access.some.title" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: headline of the row on sharing only some photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Or share only some" } }
+      }
+    },
+    "onboarding.access.title" : {
+      "comment" : "Onboarding photo access screen, shown right before the system prompt: title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose which photos to share" } }
       }
     },
     "onboarding.continue" : {
@@ -1280,74 +1322,88 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } }
       }
     },
-    "onboarding.continue.hint" : {
-      "comment" : "VoiceOver hint for the onboarding Continue button.",
+    "onboarding.finish.hint" : {
+      "comment" : "VoiceOver hint for Continue when photo access was already decided.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Opens the app." } }
       }
     },
-    "onboarding.next" : {
-      "comment" : "Onboarding button that goes to the next page.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next" } }
-      }
-    },
     "onboarding.next.hint" : {
-      "comment" : "VoiceOver hint for the onboarding Next button.",
+      "comment" : "VoiceOver hint for Continue on the welcome screen: goes to the photo access screen.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the next page." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows why the app needs your photos." } }
       }
     },
-    "onboarding.page1.body" : {
-      "comment" : "Onboarding page 1 body: what the app does.",
+    "onboarding.requestAccess.hint" : {
+      "comment" : "VoiceOver hint for Continue on the photo access screen.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "SimilarPhotos groups near-duplicate shots, like bursts and retakes, and suggests the best one to keep. You decide what gets deleted." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the iOS prompt for photo access." } }
       }
     },
-    "onboarding.page1.title" : {
-      "comment" : "Onboarding page 1 title: what the app does.",
+    "onboarding.welcome.best.message" : {
+      "comment" : "Onboarding welcome screen: text of the row on the suggested keeper.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Find similar photos" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "It marks the best shot to keep. You decide what gets deleted." } }
       }
     },
-    "onboarding.page2.body" : {
-      "comment" : "Onboarding page 2 body: the on-device privacy promise. Must stay accurate: the app has no networking code.",
+    "onboarding.welcome.best.title" : {
+      "comment" : "Onboarding welcome screen: headline of the row on the suggested keeper.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your photos are analysed right on this iPhone. This app does not send your photos or any data about them anywhere, and it works the same in Airplane Mode." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Suggests the best one" } }
       }
     },
-    "onboarding.page2.title" : {
-      "comment" : "Onboarding page 2 title: the on-device privacy promise.",
+    "onboarding.welcome.example.saving %@" : {
+      "comment" : "Onboarding welcome screen: label under the example group in the picture. %@ is a made-up size such as 18 MB.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "100% on your device" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ can be freed" } }
       }
     },
-    "onboarding.page3.body" : {
-      "comment" : "Onboarding page 3 body: explains why full photo access is needed.",
+    "onboarding.welcome.groups.message" : {
+      "comment" : "Onboarding welcome screen: text of the row on grouping.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "To find similar photos, the app needs to see your library. Full access finds the most. If you share only some photos, results may be incomplete. Nothing is ever deleted without your confirmation." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bursts and retakes taken moments apart are grouped together." } }
       }
     },
-    "onboarding.page3.title" : {
-      "comment" : "Onboarding page 3 title: photo access primer.",
+    "onboarding.welcome.groups.title" : {
+      "comment" : "Onboarding welcome screen: headline of the row on grouping.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Allow photo access" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Finds look-alike shots" } }
+      }
+    },
+    "onboarding.welcome.private.message" : {
+      "comment" : "Onboarding welcome screen: text of the row on privacy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your photos are analysed on the device and never sent anywhere. It even works in Airplane Mode." } }
+      }
+    },
+    "onboarding.welcome.private.title" : {
+      "comment" : "Onboarding welcome screen: headline of the row on privacy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stays on this iPhone" } }
+      }
+    },
+    "onboarding.welcome.title" : {
+      "comment" : "Onboarding welcome screen: title, the benefit in a few words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep the best shot, clear the rest" } }
       }
     },
     "permissionDenied.message" : {
-      "comment" : "Explains why photo access is needed after it was denied.",
+      "comment" : "Text on the screen shown when photo access is off: what to do in Settings.",
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "SimilarPhotos needs access to your photos to find duplicates. You can allow access in Settings." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To find similar photos, SimilarPhotos needs to see your library. In Settings, tap Photos and allow access to all your photos or only the ones you choose. Everything stays on this iPhone." } }
       }
     },
     "permissionDenied.openSettings" : {

@@ -34,6 +34,8 @@ public struct ComparisonRequest: Hashable, Sendable, Identifiable {
 ///   scan; a change in the background starts one when the app comes back.
 /// - "Start Scan" (and "Scan Again", "Try Again") show the full scanning state; pull-to-refresh is silent once there
 ///   are results.
+/// - Right after onboarding (`requestFirstScan()`), a launch without stored results starts the first scan with the full
+///   scanning state, so new users see groups without another tap.
 @Observable
 @MainActor
 public final class HomeViewModel {
@@ -69,6 +71,7 @@ public final class HomeViewModel {
     @ObservationIgnored private let results: any ClusterRepository
     @ObservationIgnored private let libraryChanges: any LibraryChangeObserving
     @ObservationIgnored private var didLaunch = false
+    @ObservationIgnored private var wantsFirstScan = false
     @ObservationIgnored private var isForeground = true
     @ObservationIgnored private var needsRescan = false
     @ObservationIgnored private var observation: Task<Void, Never>?
@@ -126,8 +129,16 @@ public final class HomeViewModel {
 
     // MARK: - Actions
 
-    /// Shows the stored results and starts the silent incremental scan, once per app session. Also starts
-    /// following library changes. Call when Home appears.
+    /// Asks `launch()` to start the first scan, with the full scanning state, if no results of an earlier scan are
+    /// stored. Call before Home appears: `RootView` calls it when onboarding finishes. If access is granted only later
+    /// in Settings, the scan starts when Home first appears in this app session.
+    public func requestFirstScan() {
+        wantsFirstScan = true
+    }
+
+    /// Shows the stored results and starts the silent incremental scan, once per app session; without stored results,
+    /// starts the first scan if `requestFirstScan()` asked for it. Also starts following library changes. Call when
+    /// Home appears.
     public func launch() async {
         guard !didLaunch else { return }
         didLaunch = true
@@ -135,7 +146,13 @@ public final class HomeViewModel {
         guard !scan.hasStartedScan else { return }
         let stored = await results.storedResults()
         // The user may have started a scan while the results were loading: that scan publishes them itself.
-        guard !stored.isEmpty, !scan.hasStartedScan, scan.selection.clusterIDs.isEmpty else { return }
+        guard !scan.hasStartedScan, scan.selection.clusterIDs.isEmpty else { return }
+        guard !stored.isEmpty else {
+            if wantsFirstScan {
+                await startScan(silently: false)
+            }
+            return
+        }
         hasStoredResults = true
         scan.showStoredResults(StoredSessionResult.launchSelections(from: stored))
         await startScan(silently: true)
